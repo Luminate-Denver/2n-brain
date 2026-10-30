@@ -127,6 +127,15 @@ Schema:
 
 **Optional per-sponsor `sizeScale`** (float, default `1.0`): multiplies the rendered logo via CSS `transform: scale()` without changing slot layout. Use when one sponsor's mark reads visually small against the others because of internal padding / mark-vs-bounding-box ratio differences (e.g. Morrison Cohen at ~1.18 alongside BGA + ARCH on NY 2026). Don't reach for this just because aspect ratios differ — only when the rendered result looks unbalanced.
 
+**Optional `appQr`** (object, table cards only): adds a 2^n mobile app QR. First used NY 2026-11-03.
+```json
+"appQr": {"url": "https://www.2pwrn.com/app", "label": "Early Access", "layout": "row"}
+```
+- `url`: always `https://www.2pwrn.com/app`, never an App Store link or powern.com (a parked domain we don't control). That path is the early-access waitlist until an admin flips it to the App Store in Payload (/admin → Globals → Mobile App Link), so printed cards never go stale. Confirm it returns 200 before printing.
+- `label`: text beside the mini 2N mark above the QR. Defaults to "Get the app"; CJ chose "Early Access" while the app is pre-approval.
+- `layout`: `"row"` (default, CJ's pick) adds a cell beside the sponsor cells: same 0.34in QR, 12pt gold label. `"corner"` pins a 0.44in QR bottom-right outside the centered stack; it was mocked and not chosen.
+- Name badges ignore `appQr`; they carry no QR codes.
+
 ### 7. Render PDFs locally
 
 First run only — install dependencies:

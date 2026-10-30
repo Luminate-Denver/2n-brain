@@ -143,7 +143,35 @@ def sponsor_cells_html(sponsors: list[dict], manifest_dir: Path) -> str:
     return "".join(cells)
 
 
-def table_card_page(guest: dict, sponsors_html: str, assets: dict[str, str], sponsors_cls: str = "sponsors") -> str:
+# 2^n mobile app QR (first used NY Nov 2026). The QR encodes a 2pwrn.com path we
+# control (www.2pwrn.com/app: early-access waitlist now, temporary redirect to the
+# App Store once an admin flips it in Payload) so printed cards never go stale. `appQr.layout` picks placement: "row" adds a cell beside the sponsor
+# cells; "corner" pins it bottom-right outside the centered stack.
+def app_cell_html(app: dict, assets: dict[str, str]) -> str:
+    return (
+        f'<div class="sponsor-cell app-cell">'
+        f'  <div class="sponsor-slot app-slot">'
+        f'    <span class="mini-2n" style="background-image:url({assets["two_n_mini"]})"></span>'
+        f'    <span>{app.get("label") or "Get the app"}</span>'
+        f'  </div>'
+        f'  <img class="sponsor-qr" src="{qr_data_uri(app["url"])}" alt=""/>'
+        f'</div>'
+    )
+
+
+def app_corner_html(app: dict, assets: dict[str, str]) -> str:
+    return (
+        f'<div class="app-corner">'
+        f'  <img class="app-corner-qr" src="{qr_data_uri(app["url"])}" alt=""/>'
+        f'  <div class="app-corner-label">'
+        f'    <span class="mini-2n" style="background-image:url({assets["two_n_mini"]})"></span>'
+        f'    <span>{app.get("label") or "Get the app"}</span>'
+        f'  </div>'
+        f'</div>'
+    )
+
+
+def table_card_page(guest: dict, sponsors_html: str, assets: dict[str, str], sponsors_cls: str = "sponsors", corner_html: str = "") -> str:
     """One page per guest. Printer handles double-sided so back == front."""
     icons = pre_name_icons_html(guest, assets)
     t = title_text(guest)
@@ -176,6 +204,7 @@ def table_card_page(guest: dict, sponsors_html: str, assets: dict[str, str], spo
           <div class="company">{company}</div>
           <div class="{sponsors_cls}">{sponsors_html}</div>
         </div>
+        {corner_html}
       </section>
     '''
 
@@ -320,6 +349,32 @@ html, body {{ margin: 0; padding: 0; font-family: 'Overused Grotesk', 'Inter', -
   width: 0.34in; height: 0.34in;
   display: block;
 }}
+.app-slot {{
+  gap: 0.06in;
+  color: {BRAND_GOLD}; font-size: 12pt; font-weight: 400; white-space: nowrap;
+}}
+.app-slot .mini-2n, .app-corner-label .mini-2n {{
+  display: inline-block;
+  width: 0.18in; height: 0.18in;
+  min-width: 0.18in; max-width: 0.18in;
+  min-height: 0.18in; max-height: 0.18in;
+  flex-shrink: 0; flex-grow: 0;
+  background-size: contain; background-repeat: no-repeat; background-position: center;
+}}
+.app-corner {{
+  position: absolute; right: 0.28in; bottom: 0.24in;
+  display: flex; flex-direction: column; align-items: center; gap: 0.06in;
+}}
+.app-corner-qr {{ width: 0.44in; height: 0.44in; display: block; }}
+.app-corner-label {{
+  display: inline-flex; align-items: center; gap: 0.04in;
+  color: {BRAND_GOLD}; font-size: 7pt; white-space: nowrap;
+}}
+.app-corner-label .mini-2n {{
+  width: 0.12in; height: 0.12in;
+  min-width: 0.12in; max-width: 0.12in;
+  min-height: 0.12in; max-height: 0.12in;
+}}
 """
 
 BADGE_CSS = f"""
@@ -459,7 +514,13 @@ def build_html(manifest: dict, manifest_dir: Path, kind: str, assets: dict[str, 
     if kind == "table-cards":
         css = TABLE_CSS
         s_html = sponsor_cells_html(sponsors, manifest_dir)
-        body_parts = [table_card_page(g, s_html, assets, sponsors_cls) for g in guests]
+        app = manifest.get("appQr")
+        corner = ""
+        if app and app.get("layout", "row") == "corner":
+            corner = app_corner_html(app, assets)
+        elif app:
+            s_html += app_cell_html(app, assets)
+        body_parts = [table_card_page(g, s_html, assets, sponsors_cls, corner) for g in guests]
     elif kind == "name-badges":
         css = BADGE_CSS
         s_html = sponsor_logos_html(sponsors, manifest_dir, badge=True)
