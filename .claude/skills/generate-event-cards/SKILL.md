@@ -129,9 +129,9 @@ Schema:
 
 **Optional `appQr`** (object, table cards only): adds a 2^n mobile app QR. First used NY 2026-11-03.
 ```json
-"appQr": {"url": "https://www.2pwrn.com/app", "label": "Early Access", "layout": "row"}
+"appQr": {"url": "https://www.2pwrn.com/early-access", "label": "Early Access", "layout": "row"}
 ```
-- `url`: always `https://www.2pwrn.com/app`, never an App Store link or powern.com (a parked domain we don't control). That path is the early-access waitlist until an admin flips it to the App Store in Payload (/admin → Globals → Mobile App Link), so printed cards never go stale. Confirm it returns 200 before printing.
+- `url`: always `https://www.2pwrn.com/early-access`, never an App Store link or powern.com (a parked domain we don't control). That path is the early-access waitlist until an admin flips it to the App Store in Payload (/admin → Globals → Mobile App Link), so printed cards never go stale. Confirm it returns 200 before printing. The NY 2026 cards were printed with `/app`, which permanently forwards to `/early-access` (2N-350); don't encode `/app` on new cards.
 - `label`: text beside the mini 2N mark above the QR. Defaults to "Get the app"; CJ chose "Early Access" while the app is pre-approval.
 - `layout`: `"row"` (default, CJ's pick) adds a cell beside the sponsor cells: same 0.34in QR, 12pt gold label. `"corner"` pins a 0.44in QR bottom-right outside the centered stack; it was mocked and not chosen.
 - Name badges ignore `appQr`; they carry no QR codes.
