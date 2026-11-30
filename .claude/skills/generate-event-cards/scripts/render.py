@@ -200,9 +200,9 @@ def app_cell_html(app: dict, assets: dict[str, str]) -> str:
         f'<div class="sponsor-cell app-cell">'
         f'  <div class="sponsor-slot app-slot">'
         f'    <span class="mini-2n" style="background-image:url({assets["two_n_mini"]})"></span>'
-        f'    <span>{app.get("label") or "Download 2^n Mobile"}</span>'
         f'  </div>'
         f'  <img class="sponsor-qr" src="{qr_data_uri(app["url"])}" alt=""/>'
+        f'  <div class="app-label">{app.get("label") or "Download 2^n Mobile"}</div>'
         f'</div>'
     )
 
@@ -397,26 +397,23 @@ html, body {{ margin: 0; padding: 0; font-family: 'Overused Grotesk', 'Inter', -
   width: 0.34in; height: 0.34in;
   display: block;
 }}
-/* The app label ("Download 2^n Mobile", CJ 11/30) is wider than a logo slot, so
-   the app slot sizes to its text; a fixed width let it spill and pushed the
-   row off center. Three classes so it beats the .sponsors--1 slot sizes. */
-.sponsors .sponsor-slot.app-slot {{ width: auto; min-width: 0.82in; }}
-.app-slot {{
-  gap: 0.04in;
-  color: {BRAND_GOLD}; font-size: 8pt; font-weight: 400; white-space: nowrap;
-}}
-/* Small mark to match the 8pt label (CJ 11/30: 12pt read far too big). */
+/* App cell (CJ 11/30): the 2^n mark sits in the logo row, the QR lines up
+   with the sponsor QRs, and the small gold label sits under the QR. The mark
+   alone fills the slot, so the cell keeps the logo-slot width. Three classes
+   so it beats the .sponsors--1 slot sizes. */
+.sponsors .sponsor-slot.app-slot {{ width: 0.82in; }}
 .app-slot .mini-2n {{
-  width: 0.13in !important; height: 0.13in !important;
-  min-width: 0.13in !important; max-width: 0.13in !important;
-  min-height: 0.13in !important; max-height: 0.13in !important;
+  width: 0.24in !important; height: 0.24in !important;
+  min-width: 0.24in !important; max-width: 0.24in !important;
+  min-height: 0.24in !important; max-height: 0.24in !important;
 }}
-/* Four sponsors + app (Denver Summit 2026 size): tighter gap and the label
-   wraps to two lines ("Download" / "2^n Mobile") so the row stays
-   inside the card margins. */
+.app-label {{
+  margin-top: -0.12in;
+  color: {BRAND_GOLD}; font-size: 6pt; font-weight: 400; white-space: nowrap;
+}}
+/* Four sponsors + app (Denver Summit 2026 size): tighter gap so five cells
+   stay inside the card margins. */
 .sponsors--crowded {{ gap: 0.24in; }}
-.sponsors--crowded .app-slot {{ line-height: 1.1; }}
-.sponsors--crowded .app-slot span:last-child {{ white-space: normal; max-width: 0.6in; }}
 .app-slot .mini-2n, .app-corner-label .mini-2n {{
   display: inline-block;
   width: 0.18in; height: 0.18in;
