@@ -129,11 +129,11 @@ Schema:
 
 **Optional `appQr`** (object, table cards only): adds a 2^n mobile app QR. First used NY 2026-11-03.
 ```json
-"appQr": {"url": "https://www.2pwrn.com/early-access", "label": "Early Access", "layout": "row"}
+"appQr": {"url": "https://www.2pwrn.com/early-access", "label": "Download 2^n Mobile", "layout": "row"}
 ```
 - `url`: always `https://www.2pwrn.com/early-access`, never an App Store link or powern.com (a parked domain we don't control). That path is the early-access waitlist until an admin flips it to the App Store in Payload (/admin → Globals → Mobile App Link), so printed cards never go stale. Confirm it returns 200 before printing. The NY 2026 cards were printed with `/app`, which permanently forwards to `/early-access` (2N-350); don't encode `/app` on new cards.
 - **Tag (`src`), automatic:** `render.py` adds `?src=<tag>` to the URL so the site counts this event's scans separately (2N-494; counts are in /admin → App Link Taps). The default tag is `<city>-<yyyy-mm>` from the manifest's `event` block, e.g. `miami-2027-01` (city trimmed so the tag stays within 23 characters). Keep tags short: each character makes the QR denser at the same 0.34in, and the render warns once it passes 33 squares across (sponsor QRs are 25–29). Set `appQr.src` only to override the default, for example when one city has two events in the same month (`miami-dinner-2027-01` and `miami-lunch-2027-01`). Tags must be 1–40 lowercase letters, digits or hyphens (anything else is counted as "untagged", so the render stops with an error instead). Don't put `?src=` in `url` by hand. The render prints the final URL: check it reads right before printing. The NY 2026 cards (`/app`) count as `ny-cards`.
-- `label`: text beside the mini 2N mark above the QR. Defaults to "Get the app"; CJ chose "Early Access" while the app is pre-approval.
+- `label`: text beside the mini 2N mark above the QR. Defaults to "Download 2^n Mobile" (CJ, 11/30; it replaced "Early Access" now the app is on the App Store). Leave it out of the manifest unless an event needs different wording. The app cell grows to fit the label; with four sponsors the label wraps to two smaller lines so the row stays inside the card.
 - `layout`: `"row"` (default, CJ's pick) adds a cell beside the sponsor cells: same 0.34in QR, 12pt gold label. `"corner"` pins a 0.44in QR bottom-right outside the centered stack; it was mocked and not chosen.
 - Name badges ignore `appQr`; they carry no QR codes.
 

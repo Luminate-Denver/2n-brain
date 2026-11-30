@@ -200,7 +200,7 @@ def app_cell_html(app: dict, assets: dict[str, str]) -> str:
         f'<div class="sponsor-cell app-cell">'
         f'  <div class="sponsor-slot app-slot">'
         f'    <span class="mini-2n" style="background-image:url({assets["two_n_mini"]})"></span>'
-        f'    <span>{app.get("label") or "Get the app"}</span>'
+        f'    <span>{app.get("label") or "Download 2^n Mobile"}</span>'
         f'  </div>'
         f'  <img class="sponsor-qr" src="{qr_data_uri(app["url"])}" alt=""/>'
         f'</div>'
@@ -213,7 +213,7 @@ def app_corner_html(app: dict, assets: dict[str, str]) -> str:
         f'  <img class="app-corner-qr" src="{qr_data_uri(app["url"])}" alt=""/>'
         f'  <div class="app-corner-label">'
         f'    <span class="mini-2n" style="background-image:url({assets["two_n_mini"]})"></span>'
-        f'    <span>{app.get("label") or "Get the app"}</span>'
+        f'    <span>{app.get("label") or "Download 2^n Mobile"}</span>'
         f'  </div>'
         f'</div>'
     )
@@ -397,10 +397,20 @@ html, body {{ margin: 0; padding: 0; font-family: 'Overused Grotesk', 'Inter', -
   width: 0.34in; height: 0.34in;
   display: block;
 }}
+/* The app label ("Download 2^n Mobile", CJ 11/30) is wider than a logo slot, so
+   the app slot sizes to its text; a fixed width let it spill and pushed the
+   row off center. Three classes so it beats the .sponsors--1 slot sizes. */
+.sponsors .sponsor-slot.app-slot {{ width: auto; min-width: 0.82in; }}
 .app-slot {{
   gap: 0.06in;
   color: {BRAND_GOLD}; font-size: 12pt; font-weight: 400; white-space: nowrap;
 }}
+/* Four sponsors + app (Denver Summit 2026 size): tighter gap and the label
+   wraps to two smaller lines ("Download" / "2^n Mobile") so the row stays
+   inside the card margins. */
+.sponsors--crowded {{ gap: 0.24in; }}
+.sponsors--crowded .app-slot {{ font-size: 10pt; line-height: 1.05; }}
+.sponsors--crowded .app-slot span:last-child {{ white-space: normal; max-width: 0.72in; }}
 .app-slot .mini-2n, .app-corner-label .mini-2n {{
   display: inline-block;
   width: 0.18in; height: 0.18in;
@@ -571,6 +581,9 @@ def build_html(manifest: dict, manifest_dir: Path, kind: str, assets: dict[str, 
             corner = app_corner_html(app, assets)
         elif app:
             s_html += app_cell_html(app, assets)
+            if len(sponsors) >= 4:
+                # Four logos plus the app cell don't fit one line of label text.
+                sponsors_cls += " sponsors--crowded"
         body_parts = [table_card_page(g, s_html, assets, sponsors_cls, corner) for g in guests]
     elif kind == "name-badges":
         css = BADGE_CSS
