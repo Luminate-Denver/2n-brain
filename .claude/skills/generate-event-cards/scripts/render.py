@@ -399,9 +399,10 @@ html, body {{ margin: 0; padding: 0; font-family: 'Overused Grotesk', 'Inter', -
 }}
 /* App cell (CJ 11/30): built like a sponsor cell. The logo slot holds the
    2^n mark with the small gold label under it, and the QR sits below,
-   lined up with the sponsor QRs. Mark + label fit the 0.27in slot height so
-   the QR row stays level. Three classes so it beats the .sponsors--1 sizes. */
-.sponsors .sponsor-slot.app-slot {{ width: 0.82in; flex-direction: column; gap: 0.02in; }}
+   lined up with the sponsor QRs. The slot height stays 0.27in (the stack
+   overflows it evenly by a hair), so the QR row stays level. 0.05in gap
+   between mark and label (CJ 11/30). Three classes so it beats the .sponsors--1 sizes. */
+.sponsors .sponsor-slot.app-slot {{ width: 0.82in; flex-direction: column; gap: 0.05in; }}
 .app-slot .mini-2n {{
   width: 0.16in !important; height: 0.16in !important;
   min-width: 0.16in !important; max-width: 0.16in !important;
