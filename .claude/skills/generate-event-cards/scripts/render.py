@@ -388,8 +388,10 @@ html, body {{ margin: 0; padding: 0; font-family: 'Overused Grotesk', 'Inter', -
   width: 0.82in; height: 0.27in;
   display: flex; align-items: center; justify-content: center;
 }}
+/* Logos fill 80% of their slot (CJ 11/30: the default read too large). The
+   slot sizes and QR row are unchanged; per-sponsor sizeScale still applies. */
 .sponsor-logo {{
-  max-width: 100%; max-height: 100%;
+  max-width: 80%; max-height: 80%;
   object-fit: contain; filter: brightness(0) invert(20%);
 }}
 .sponsor-logo--colored {{ filter: none; }}
