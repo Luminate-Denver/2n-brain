@@ -17,6 +17,7 @@ import mimetypes
 import re
 import sys
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import qrcode
 from playwright.sync_api import sync_playwright
@@ -144,9 +145,56 @@ def sponsor_cells_html(sponsors: list[dict], manifest_dir: Path) -> str:
 
 
 # 2^n mobile app QR (first used NY Nov 2026). The QR encodes a 2pwrn.com path we
-# control (www.2pwrn.com/app: early-access waitlist now, temporary redirect to the
-# App Store once an admin flips it in Payload) so printed cards never go stale. `appQr.layout` picks placement: "row" adds a cell beside the sponsor
-# cells; "corner" pins it bottom-right outside the centered stack.
+# control (www.2pwrn.com/early-access: early-access waitlist now, temporary redirect to
+# the App Store once an admin flips it in Payload) so printed cards never go stale.
+# `appQr.layout` picks placement: "row" adds a cell beside the sponsor cells; "corner"
+# pins it bottom-right outside the centered stack.
+
+# The site counts each scan by its ?src= tag (2N-494) and only accepts a short slug;
+# anything else is counted as "untagged". Same rule as SOURCE_PATTERN in the
+# 2n-directory repo's src/lib/app-link-taps.ts.
+APP_SRC_PATTERN = re.compile(r"^[a-z0-9-]{1,40}$")
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+# Every character of the tag makes the QR denser at the same 0.34in. Sponsor QRs and
+# the untagged app link are 25-29 squares across; a 23-character tag keeps the app QR
+# at 33 (QR version 4). Longer tags push it to 37+, so the render warns past version 4.
+DEFAULT_SRC_MAX = 23
+APP_QR_MAX_VERSION = 4
+
+
+def default_app_src(event: dict) -> str:
+    """<city>-<yyyy-mm>, e.g. miami-2027-01. The city drops any ", FL" state suffix and
+    is trimmed so the tag stays within DEFAULT_SRC_MAX. Two events in one city in the
+    same month need appQr.src set by hand on one of them."""
+    city = _slug((event.get("city") or "").split(",")[0])
+    month = "-".join(p for p in re.split(r"[_-]", event.get("date") or "")[:2] if p)
+    room = DEFAULT_SRC_MAX - len(month) - 1 if month else DEFAULT_SRC_MAX
+    city = city[:room].rstrip("-")
+    return "-".join(p for p in (city, month) if p)
+
+
+def tagged_app_url(app: dict, event: dict) -> str:
+    """The app QR's URL with this event's ?src= tag (appQr.src wins over the default)."""
+    src = (app.get("src") or default_app_src(event)).strip().lower()
+    if not APP_SRC_PATTERN.match(src):
+        raise ValueError(
+            f"appQr src {src!r} would be counted as 'untagged': use 1-40 lowercase "
+            f"letters, digits or hyphens")
+    parts = urlsplit(app["url"])
+    query = [(k, v) for k, v in parse_qsl(parts.query) if k != "src"] + [("src", src)]
+    url = urlunsplit(parts._replace(query=urlencode(query)))
+    qr = qrcode.QRCode(version=None, border=0, error_correction=qrcode.constants.ERROR_CORRECT_M)
+    qr.add_data(url)
+    qr.make(fit=True)
+    if qr.version > APP_QR_MAX_VERSION:
+        print(f"warning: app QR is {qr.modules_count} squares across (version {qr.version}); "
+              f"shorten appQr.src so it scans at card size", file=sys.stderr)
+    return url
 def app_cell_html(app: dict, assets: dict[str, str]) -> str:
     return (
         f'<div class="sponsor-cell app-cell">'
@@ -515,6 +563,9 @@ def build_html(manifest: dict, manifest_dir: Path, kind: str, assets: dict[str, 
         css = TABLE_CSS
         s_html = sponsor_cells_html(sponsors, manifest_dir)
         app = manifest.get("appQr")
+        if app:
+            app = {**app, "url": tagged_app_url(app, manifest.get("event") or {})}
+            print(f"app QR: {app['url']}")
         corner = ""
         if app and app.get("layout", "row") == "corner":
             corner = app_corner_html(app, assets)
