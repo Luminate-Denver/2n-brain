@@ -402,15 +402,21 @@ html, body {{ margin: 0; padding: 0; font-family: 'Overused Grotesk', 'Inter', -
    row off center. Three classes so it beats the .sponsors--1 slot sizes. */
 .sponsors .sponsor-slot.app-slot {{ width: auto; min-width: 0.82in; }}
 .app-slot {{
-  gap: 0.06in;
-  color: {BRAND_GOLD}; font-size: 12pt; font-weight: 400; white-space: nowrap;
+  gap: 0.04in;
+  color: {BRAND_GOLD}; font-size: 8pt; font-weight: 400; white-space: nowrap;
+}}
+/* Small mark to match the 8pt label (CJ 11/30: 12pt read far too big). */
+.app-slot .mini-2n {{
+  width: 0.13in !important; height: 0.13in !important;
+  min-width: 0.13in !important; max-width: 0.13in !important;
+  min-height: 0.13in !important; max-height: 0.13in !important;
 }}
 /* Four sponsors + app (Denver Summit 2026 size): tighter gap and the label
-   wraps to two smaller lines ("Download" / "2^n Mobile") so the row stays
+   wraps to two lines ("Download" / "2^n Mobile") so the row stays
    inside the card margins. */
 .sponsors--crowded {{ gap: 0.24in; }}
-.sponsors--crowded .app-slot {{ font-size: 10pt; line-height: 1.05; }}
-.sponsors--crowded .app-slot span:last-child {{ white-space: normal; max-width: 0.72in; }}
+.sponsors--crowded .app-slot {{ line-height: 1.1; }}
+.sponsors--crowded .app-slot span:last-child {{ white-space: normal; max-width: 0.6in; }}
 .app-slot .mini-2n, .app-corner-label .mini-2n {{
   display: inline-block;
   width: 0.18in; height: 0.18in;
