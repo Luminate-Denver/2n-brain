@@ -200,9 +200,9 @@ def app_cell_html(app: dict, assets: dict[str, str]) -> str:
         f'<div class="sponsor-cell app-cell">'
         f'  <div class="sponsor-slot app-slot">'
         f'    <span class="mini-2n" style="background-image:url({assets["two_n_mini"]})"></span>'
+        f'    <span class="app-label">{app.get("label") or "Download 2^n Mobile"}</span>'
         f'  </div>'
         f'  <img class="sponsor-qr" src="{qr_data_uri(app["url"])}" alt=""/>'
-        f'  <div class="app-label">{app.get("label") or "Download 2^n Mobile"}</div>'
         f'</div>'
     )
 
@@ -397,19 +397,19 @@ html, body {{ margin: 0; padding: 0; font-family: 'Overused Grotesk', 'Inter', -
   width: 0.34in; height: 0.34in;
   display: block;
 }}
-/* App cell (CJ 11/30): the 2^n mark sits in the logo row, the QR lines up
-   with the sponsor QRs, and the small gold label sits under the QR. The mark
-   alone fills the slot, so the cell keeps the logo-slot width. Three classes
-   so it beats the .sponsors--1 slot sizes. */
-.sponsors .sponsor-slot.app-slot {{ width: 0.82in; }}
+/* App cell (CJ 11/30): built like a sponsor cell. The logo slot holds the
+   2^n mark with the small gold label under it, and the QR sits below,
+   lined up with the sponsor QRs. Mark + label fit the 0.27in slot height so
+   the QR row stays level. Three classes so it beats the .sponsors--1 sizes. */
+.sponsors .sponsor-slot.app-slot {{ width: 0.82in; flex-direction: column; gap: 0.02in; }}
 .app-slot .mini-2n {{
-  width: 0.24in !important; height: 0.24in !important;
-  min-width: 0.24in !important; max-width: 0.24in !important;
-  min-height: 0.24in !important; max-height: 0.24in !important;
+  width: 0.16in !important; height: 0.16in !important;
+  min-width: 0.16in !important; max-width: 0.16in !important;
+  min-height: 0.16in !important; max-height: 0.16in !important;
 }}
 .app-label {{
-  margin-top: -0.12in;
-  color: {BRAND_GOLD}; font-size: 6pt; font-weight: 400; white-space: nowrap;
+  color: {BRAND_GOLD}; font-size: 6pt; font-weight: 400; line-height: 1;
+  white-space: nowrap;
 }}
 /* Four sponsors + app (Denver Summit 2026 size): tighter gap so five cells
    stay inside the card margins. */
